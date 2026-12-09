@@ -150,10 +150,18 @@ public final class AdventTracker {
                 && Zealots.strip(s.getTitle().getString()).contains(TITLE)) {
             read(s);
         }
-        if (hits.isEmpty()) return;
+        if (!liveCounting || state == null) return;
         long now = System.currentTimeMillis();
         for (Entity e : mc.level.entitiesForRendering()) {
-            if (e instanceof LivingEntity le && le.isDeadOrDying() && hits.containsKey(e.getId())) maybeCredit(e);
+            if (!(e instanceof LivingEntity le) || !le.isDeadOrDying() || e.getCustomName() == null) continue;
+            if (hits.containsKey(e.getId())) {
+                maybeCredit(e);
+            } else if (!Zealots.isTracked(e) && !credited.contains(e.getId())
+                    && com.dragsimutils.zealots.ZealotTracker.arrowExplains(e.position())) {
+                credited.add(e.getId());
+                trim();
+                countKill(name(e));
+            }
         }
         Iterator<Map.Entry<Integer, Long>> it = hits.entrySet().iterator();
         while (it.hasNext()) {
