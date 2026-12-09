@@ -1,0 +1,505 @@
+plugins {
+	id 'net.fabricmc.fabric-loom' version "${loom_version}"
+}
+
+version = project.mod_version
+group = project.maven_group
+
+loom {
+	// Storage Preview reads three protected fields off AbstractContainerScreen.
+	// See StoragePreview itself for why this is a widener and not a mixin.
+	accessWidenerPath = file("src/main/resources/dragsimutils.accesswidener")
+
+	splitEnvironmentSourceSets()
+	mods {
+		"dragsimutils" {
+			sourceSet sourceSets.main
+			sourceSet sourceSets.client
+		}
+	}
+}
+
+dependencies {
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+}
+
+// Every build records its source commit for reviewers to compare with the jar.
+def commit = System.getenv("GITHUB_SHA") ?: "3d4e94bec5f2e25285bed84e1404c2f89e950f08-port-26.2"
+
+processResources {
+    inputs.property "version", project.version
+    inputs.property "commit", commit
+    filesMatching("fabric.mod.json") {
+        expand "version": project.version, "commit": commit
+    }
+}
+
+sourceSets.test.compileClasspath += sourceSets.client.output + sourceSets.client.compileClasspath
+sourceSets.test.runtimeClasspath += sourceSets.client.runtimeClasspath
+
+tasks.register('bossDropsChecks', JavaExec) {
+	dependsOn 'testClasses', 'clientClasses'
+	classpath = sourceSets.test.runtimeClasspath
+	mainClass = 'com.dragsimutils.dragons.BossDropsChecks'
+}
+
+tasks.register('discordPresenceChecks', JavaExec) {
+	dependsOn 'testClasses', 'clientClasses'
+	classpath = sourceSets.test.runtimeClasspath
+	mainClass = 'com.dragsimutils.social.DiscordPresenceChecks'
+}
+
+tasks.register('bossDropsAuditChecks', JavaExec) {
+	dependsOn 'testClasses', 'clientClasses'
+	classpath = sourceSets.test.runtimeClasspath
+	mainClass = 'com.dragsimutils.dragons.BossDropsAuditChecks'
+}
+
+tasks.register('cooldownsChecks', JavaExec) {
+	dependsOn 'testClasses', 'clientClasses'
+	classpath = sourceSets.test.runtimeClasspath
+	mainClass = 'com.dragsimutils.visual.CooldownsChecks'
+}
+
+tasks.register('miningVisibilityChecks', JavaExec) {
+	dependsOn 'testClasses', 'clientClasses'
+	classpath = sourceSets.test.runtimeClasspath
+	mainClass = 'com.dragsimutils.storage.MiningVisibilityChecks'
+}
+
+tasks.register('slayerReminderChecks', JavaExec) {
+	dependsOn 'testClasses', 'clientClasses'
+	classpath = sourceSets.test.runtimeClasspath
+	mainClass = 'com.dragsimutils.slayers.SlayerReminderChecks'
+}
+
+tasks.register('slayerBestChecks', JavaExec) {
+	dependsOn 'testClasses', 'clientClasses'
+	classpath = sourceSets.test.runtimeClasspath
+	mainClass = 'com.dragsimutils.slayers.SlayerBestChecks'
+}
+
+tasks.register('slayerSpawnSignalChecks', JavaExec) {
+	dependsOn 'testClasses', 'clientClasses'
+	classpath = sourceSets.test.runtimeClasspath
+	mainClass = 'com.dragsimutils.slayers.SlayerSpawnSignalChecks'
+}
+
+tasks.register('revenantSpawnTilesChecks', JavaExec) {
+	dependsOn 'testClasses', 'clientClasses'
+	classpath = sourceSets.test.runtimeClasspath
+	mainClass = 'com.dragsimutils.slayers.RevenantSpawnTilesChecks'
+}
+
+tasks.register('recipesChecks', JavaExec) {
+	dependsOn 'testClasses', 'clientClasses'
+	classpath = sourceSets.test.runtimeClasspath
+	mainClass = 'com.dragsimutils.storage.RecipesChecks'
+}
+
+tasks.named('check') {
+	dependsOn 'bossDropsChecks', 'bossDropsAuditChecks', 'cooldownsChecks', 'discordPresenceChecks', 'miningVisibilityChecks', 'slayerReminderChecks', 'slayerBestChecks', 'slayerSpawnSignalChecks', 'revenantSpawnTilesChecks', 'recipesChecks'
+}
+
+tasks.register('inventoryVisualChecks', JavaExec) {
+	dependsOn 'testClasses', 'clientClasses'
+	classpath = sourceSets.test.runtimeClasspath
+	mainClass = 'com.dragsimutils.visual.InventoryVisualChecks'
+}
+
+tasks.named('check') {
+	dependsOn 'inventoryVisualChecks'
+}
+
+tasks.register('inventoryHookChecks', JavaExec) {
+	dependsOn 'testClasses', 'clientClasses'
+	classpath = sourceSets.test.runtimeClasspath
+	mainClass = 'com.dragsimutils.visual.InventoryHookChecks'
+}
+
+tasks.named('check') {
+	dependsOn 'inventoryHookChecks'
+}
+
+tasks.register('dropsChecks', JavaExec) {
+	dependsOn 'testClasses', 'clientClasses'
+	classpath = sourceSets.test.runtimeClasspath
+	mainClass = 'com.dragsimutils.qol.DropsChecks'
+}
+
+tasks.register('npcPricesChecks', JavaExec) {
+	dependsOn 'testClasses', 'clientClasses'
+	classpath = sourceSets.test.runtimeClasspath
+	mainClass = 'com.dragsimutils.qol.NpcPricesChecks'
+}
+
+tasks.register('slotLockChecks', JavaExec) {
+	dependsOn 'testClasses', 'clientClasses'
+	classpath = sourceSets.test.runtimeClasspath
+	mainClass = 'com.dragsimutils.qol.SlotLockChecks'
+}
+
+tasks.register('seraphBossChecks', JavaExec) {
+	dependsOn 'testClasses', 'clientClasses'
+	classpath = sourceSets.test.runtimeClasspath
+	mainClass = 'com.dragsimutils.slayers.SeraphBossChecks'
+}
+
+tasks.register('summonsChecks', JavaExec) {
+	dependsOn 'testClasses', 'clientClasses'
+	classpath = sourceSets.test.runtimeClasspath
+	mainClass = 'com.dragsimutils.slayers.SummonsChecks'
+}
+
+tasks.named('check') {
+	dependsOn 'dropsChecks', 'npcPricesChecks', 'slotLockChecks', 'seraphBossChecks', 'summonsChecks'
+}
+
+tasks.named('test') {
+	// Regression runners above do not use a framework; future framework tests still run.
+	failOnNoDiscoveredTests = false
+}
+
+tasks.withType(JavaCompile).configureEach {
+	it.options.release = 25
+}
+
+java {
+	// A separate sources jar lets reviewers inspect the same build's Java files.
+	withSourcesJar()
+	sourceCompatibility = JavaVersion.VERSION_25
+	targetCompatibility = JavaVersion.VERSION_25
+}
+
+tasks.register('lootRollChecks', JavaExec) {
+	dependsOn 'testClasses', 'clientClasses'
+	classpath = sourceSets.test.runtimeClasspath
+	mainClass = 'com.dragsimutils.qol.LootRollChecks'
+}
+
+tasks.register('debugMessageChecks', JavaExec) {
+	dependsOn 'testClasses', 'clientClasses'
+	classpath = sourceSets.test.runtimeClasspath
+	mainClass = 'com.dragsimutils.qol.DebugMessageChecks'
+}
+
+tasks.register('zealotTrackerChecks', JavaExec) {
+	dependsOn 'testClasses', 'clientClasses'
+	classpath = sourceSets.test.runtimeClasspath
+	mainClass = 'com.dragsimutils.zealots.ZealotTrackerChecks'
+}
+
+tasks.register('storageOverviewChecks', JavaExec) {
+	dependsOn 'testClasses', 'clientClasses'
+	classpath = sourceSets.test.runtimeClasspath
+	mainClass = 'com.dragsimutils.storage.StorageOverviewChecks'
+}
+tasks.register('liveStorageChecks', JavaExec) {
+	dependsOn 'testClasses', 'clientClasses'
+	classpath = sourceSets.test.runtimeClasspath
+	mainClass = 'com.dragsimutils.storage.LiveStorageChecks'
+}
+tasks.named('check') { dependsOn 'liveStorageChecks' }
+tasks.register('goopFightChecks', JavaExec) {
+	dependsOn 'testClasses', 'clientClasses'
+	classpath = sourceSets.test.runtimeClasspath
+	mainClass = 'com.dragsimutils.goop.GoopFightChecks'
+}
+
+tasks.named('check') {
+	dependsOn 'storageOverviewChecks', 'lootRollChecks', 'zealotTrackerChecks', 'debugMessageChecks', 'goopFightChecks'
+}
+
+tasks.register('protectorChecks', JavaExec) {
+	dependsOn 'testClasses', 'clientClasses'
+	classpath = sourceSets.test.runtimeClasspath
+	mainClass = 'com.dragsimutils.dragons.ProtectorChecks'
+}
+
+tasks.register('equipmentHudChecks', JavaExec) {
+	dependsOn 'testClasses', 'clientClasses'
+	classpath = sourceSets.test.runtimeClasspath
+	mainClass = 'com.dragsimutils.visual.EquipmentHudChecks'
+}
+
+tasks.register('miningProfitChecks', JavaExec) {
+	dependsOn 'testClasses', 'clientClasses'
+	classpath = sourceSets.test.runtimeClasspath
+	mainClass = 'com.dragsimutils.storage.MiningProfitChecks'
+}
+
+tasks.named('check') {
+	dependsOn 'protectorChecks', 'equipmentHudChecks', 'miningProfitChecks'
+}
+
+tasks.register('miningGainLedgerChecks', JavaExec) {
+	dependsOn 'testClasses', 'clientClasses'
+	classpath = sourceSets.test.runtimeClasspath
+	mainClass = 'com.dragsimutils.storage.MiningGainLedgerChecks'
+}
+
+tasks.named('check') { dependsOn 'miningGainLedgerChecks' }
+
+tasks.register('dungeonContextChecks', JavaExec) {
+	dependsOn 'testClasses', 'clientClasses'
+	classpath = sourceSets.test.runtimeClasspath
+	mainClass = 'com.dragsimutils.dungeon.DungeonContextChecks'
+}
+
+tasks.register('dungeonMapChecks', JavaExec) {
+	dependsOn 'testClasses', 'clientClasses'
+	classpath = sourceSets.test.runtimeClasspath
+	mainClass = 'com.dragsimutils.dungeon.DungeonMapChecks'
+}
+
+tasks.register('threeWeirdosChecks', JavaExec) {
+	dependsOn 'testClasses', 'clientClasses'
+	classpath = sourceSets.test.runtimeClasspath
+	mainClass = 'com.dragsimutils.dungeon.ThreeWeirdosChecks'
+}
+
+tasks.named('check') { dependsOn 'dungeonContextChecks', 'dungeonMapChecks', 'threeWeirdosChecks' }
+
+tasks.register('dungeonMapOverlayChecks', JavaExec) {
+    dependsOn 'testClasses', 'clientClasses'
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.dragsimutils.dungeon.DungeonMapOverlayChecks'
+}
+tasks.named('check') { dependsOn 'dungeonMapOverlayChecks' }
+
+tasks.register('ticTacToeChecks', JavaExec) {
+	dependsOn 'testClasses', 'clientClasses'
+	classpath = sourceSets.test.runtimeClasspath
+	mainClass = 'com.dragsimutils.dungeon.TicTacToeChecks'
+}
+
+tasks.register('ticTacToeBoardChecks', JavaExec) {
+	dependsOn 'testClasses', 'clientClasses'
+	classpath = sourceSets.test.runtimeClasspath
+	mainClass = 'com.dragsimutils.dungeon.TicTacToeBoardChecks'
+}
+
+tasks.named('check') { dependsOn 'ticTacToeChecks', 'ticTacToeBoardChecks' }
+
+tasks.register('terminalLogicChecks', JavaExec) {
+	dependsOn 'testClasses', 'clientClasses'
+	classpath = sourceSets.test.runtimeClasspath
+	mainClass = 'com.dragsimutils.dungeon.TerminalLogicChecks'
+}
+tasks.named('check') { dependsOn 'terminalLogicChecks' }
+
+tasks.register('terminalUiChecks', JavaExec) {
+	dependsOn 'testClasses', 'clientClasses'
+	classpath = sourceSets.test.runtimeClasspath
+	mainClass = 'com.dragsimutils.dungeon.TerminalUiChecks'
+}
+tasks.named('check') { dependsOn 'terminalUiChecks' }
+
+tasks.register('simonSaysChecks', JavaExec) {
+    dependsOn 'testClasses', 'clientClasses'
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.dragsimutils.dungeon.SimonSaysChecks'
+}
+tasks.named('check') { dependsOn 'simonSaysChecks' }
+
+tasks.register('quizChecks', JavaExec) {
+	dependsOn 'testClasses', 'clientClasses'
+	classpath = sourceSets.test.runtimeClasspath
+	mainClass = 'com.dragsimutils.dungeon.QuizChecks'
+}
+
+tasks.named('check') { dependsOn 'quizChecks' }
+
+tasks.register('icePathChecks', JavaExec) {
+	dependsOn 'testClasses', 'clientClasses'
+	classpath = sourceSets.test.runtimeClasspath
+	mainClass = 'com.dragsimutils.dungeon.IcePathChecks'
+}
+
+tasks.named('check') { dependsOn 'icePathChecks' }
+
+tasks.register('iceFillChecks', JavaExec) {
+	dependsOn 'testClasses', 'clientClasses'
+	classpath = sourceSets.test.runtimeClasspath
+	mainClass = 'com.dragsimutils.dungeon.IceFillChecks'
+}
+
+tasks.named('check') { dependsOn 'iceFillChecks' }
+
+tasks.register('creeperBeamsChecks', JavaExec) {
+	dependsOn 'testClasses', 'clientClasses'
+	classpath = sourceSets.test.runtimeClasspath
+	mainClass = 'com.dragsimutils.dungeon.CreeperBeamsChecks'
+}
+
+tasks.named('check') { dependsOn 'creeperBeamsChecks' }
+
+tasks.register('bloodRoomChecks', JavaExec) {
+	dependsOn 'testClasses', 'clientClasses'
+	classpath = sourceSets.test.runtimeClasspath
+	mainClass = 'com.dragsimutils.dungeon.BloodRoomChecks'
+}
+
+tasks.named('check') { dependsOn 'bloodRoomChecks' }
+
+tasks.register('bloodRunChecks', JavaExec) {
+    dependsOn 'testClasses', 'clientClasses'
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.dragsimutils.dungeon.BloodRunChecks'
+}
+tasks.named('check') { dependsOn 'bloodRunChecks' }
+
+tasks.register('eggRespawnTimingChecks', JavaExec) {
+    dependsOn 'testClasses', 'clientClasses'
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.dragsimutils.dragons.EggRespawnTimingChecks'
+}
+tasks.named('check') { dependsOn 'eggRespawnTimingChecks' }
+
+tasks.register('trackerRowsChecks', JavaExec) {
+    dependsOn 'testClasses', 'clientClasses'
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.dragsimutils.hud.TrackerRowsChecks'
+}
+tasks.named('check') { dependsOn 'trackerRowsChecks' }
+
+tasks.register('compactModuleChecks', JavaExec) {
+    dependsOn 'testClasses', 'clientClasses'
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.dragsimutils.ui.CompactModuleChecks'
+}
+tasks.register('colourStripChecks', JavaExec) {
+    dependsOn 'testClasses', 'clientClasses'
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.dragsimutils.zealots.ColourStripChecks'
+}
+tasks.register('beamGeometryChecks', JavaExec) {
+    dependsOn 'testClasses', 'clientClasses'
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.dragsimutils.visual.BeamGeometryChecks'
+}
+tasks.named('check') { dependsOn 'compactModuleChecks', 'colourStripChecks', 'beamGeometryChecks' }
+
+tasks.register('shinyNodesChecks', JavaExec) {
+    dependsOn 'testClasses', 'clientClasses'
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.dragsimutils.visual.ShinyNodesChecks'
+}
+tasks.named('check') { dependsOn 'shinyNodesChecks' }
+
+tasks.register('rarityChecks', JavaExec) {
+    dependsOn 'testClasses', 'clientClasses'
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.dragsimutils.qol.RarityChecks'
+}
+
+tasks.register('petsChecks', JavaExec) {
+    dependsOn 'testClasses', 'clientClasses'
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.dragsimutils.storage.PetsChecks'
+}
+
+tasks.named('check') { dependsOn 'rarityChecks', 'petsChecks' }
+
+tasks.register('powderAccuracyChecks', JavaExec) {
+    dependsOn 'testClasses', 'clientClasses'
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.dragsimutils.storage.PowderAccuracyChecks'
+}
+tasks.named('check') { dependsOn 'powderAccuracyChecks' }
+
+
+tasks.register('browserPresentationChecks', JavaExec) {
+    dependsOn 'testClasses', 'clientClasses'
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.dragsimutils.ui.BrowserPresentationChecks'
+}
+tasks.named('check') { dependsOn 'browserPresentationChecks' }
+
+tasks.register('roomGlowChecks', JavaExec) {
+    dependsOn 'testClasses', 'clientClasses'
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.dragsimutils.dungeon.RoomGlowChecks'
+}
+tasks.named('check') { dependsOn 'roomGlowChecks' }
+
+tasks.register('arrowAlignChecks', JavaExec) {
+    dependsOn 'testClasses', 'clientClasses'
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.dragsimutils.dungeon.ArrowAlignChecks'
+}
+tasks.named('check') { dependsOn 'arrowAlignChecks' }
+
+tasks.register('eyeGuardChecks', JavaExec) {
+    dependsOn 'testClasses', 'clientClasses'
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.dragsimutils.qol.EyeGuardChecks'
+}
+tasks.named('check') { dependsOn 'eyeGuardChecks' }
+
+tasks.register('profileDataChecks', JavaExec) {
+    dependsOn 'testClasses', 'clientClasses'
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.dragsimutils.profile.ProfileDataChecks'
+}
+tasks.named('check') { dependsOn 'profileDataChecks' }
+tasks.register('profileCommandChecks', JavaExec) {
+    dependsOn 'testClasses', 'clientClasses'
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.dragsimutils.profile.ProfileCommandChecks'
+}
+tasks.named('check') { dependsOn 'profileCommandChecks' }
+
+tasks.register('profileViewChecks', JavaExec) {
+    dependsOn 'testClasses', 'clientClasses'
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.dragsimutils.profile.ProfileViewChecks'
+    systemProperty 'dragsimutils.profileBenchmark', providers.gradleProperty('profilePreparationBenchmark').isPresent()
+}
+tasks.named('check') { dependsOn 'profileViewChecks' }
+tasks.register('abilitySpamChecks', JavaExec) {
+    dependsOn 'testClasses', 'clientClasses'
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.dragsimutils.qol.AbilitySpamChecks'
+}
+tasks.named('check') { dependsOn 'abilitySpamChecks' }
+tasks.register('cacheTrackerChecks', JavaExec) {
+    dependsOn 'testClasses', 'clientClasses'
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.dragsimutils.storage.CacheTrackerChecks'
+}
+tasks.named('check') { dependsOn 'cacheTrackerChecks' }
+
+tasks.register('legacyConfigMigrationChecks', JavaExec) {
+    dependsOn 'testClasses', 'clientClasses'
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.dragsimutils.LegacyConfigMigrationChecks'
+}
+tasks.named('check') { dependsOn 'legacyConfigMigrationChecks' }
+tasks.register('performanceChecks', JavaExec) {
+    dependsOn 'testClasses', 'clientClasses'
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.dragsimutils.ui.PerformanceChecks'
+    systemProperty 'dragsimutils.performanceBenchmark', providers.gradleProperty('performanceBenchmark').isPresent()
+}
+tasks.named('check') { dependsOn 'performanceChecks' }
+tasks.register('goopBaitReminderChecks', JavaExec) {
+    dependsOn 'testClasses', 'clientClasses'
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.dragsimutils.qol.GoopBaitReminderChecks'
+}
+tasks.named('check') { dependsOn 'goopBaitReminderChecks' }
+
+tasks.register('networkSafetyChecks', JavaExec) {
+    dependsOn 'testClasses', 'clientClasses'
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.dragsimutils.profile.NetworkSafetyChecks'
+}
+tasks.named('check') { dependsOn 'networkSafetyChecks' }
+
+tasks.withType(JavaCompile).configureEach {
+	options.compilerArgs += ['-Xmaxerrs', '2000', '-Xmaxwarns', '0']
+}
+

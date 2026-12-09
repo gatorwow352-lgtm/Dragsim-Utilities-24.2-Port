@@ -1,0 +1,43 @@
+{
+	"required": true,
+	"package": "com.dragsimutils.hooks",
+	"compatibilityLevel": "JAVA_25",
+	"client": [
+		"ContainerSlotMixin",
+		"StorageOverviewContainerMixin",
+		"TerminalContainerMixin",
+		"TerminalSlotUpdateMixin",
+		"PerspectiveTurnMixin",
+		"CameraMixin",
+		"CameraTypeMixin",
+		"HeldItemAnimationsMixin",
+		"SwingSpeedMixin",
+		"RoomGlowMixin",
+		"SlotLockMixin",
+		"SlotLockPlayerMixin",
+		"HotbarSlotMixin",
+		"OverlayMessageMixin",
+		"SpecialZealotTitleMixin",
+		"GoopBaitTabMixin",
+		"GoopBaitPlayerInfoMixin",
+		"LightmapMixin",
+		"GuardianRendererMixin",
+		"GuardianParticlesMixin",
+		"ExplosionParticlesMixin",
+		"ShinyNodeParticlesMixin",
+		"LivingEntityRenderStateMixin",
+		"LivingEntityRendererMixin",
+		"EntityRendererMixin",
+		"SummonTextDisplayMixin",
+		"InventoryGlassMixin",
+		"ScreenBackdropMixin",
+		"ChestGlassMixin",
+		"ContainerGlassLabelsMixin",
+		"ChatNameGradientMixin",
+		"TabNameGradientMixin",
+		"ProfileCommandTreeMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}
