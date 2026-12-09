@@ -61,6 +61,7 @@ public final class FeatureCatalog {
         c.group("page.notifications", "Notifications", "Gameplay and loot alerts, independently controlled.", "General", "alerts", "dragon.loot");
         c.group("page.commands", "Commands & menu", "Command keybinds and menu shortcuts.", "General", "qol.commands", "qol.hotdButton");
         c.single("social.discord", "General");
+        c.single("advent.tracker", "General");
         c.covered.add("visual.tweaks"); // Its independent controls now have their activity-specific homes.
         c.finish(List.of("page.slayerTracking", "slayer.boss", "dragon.bossdrops", "zealot.tracker"));
     }

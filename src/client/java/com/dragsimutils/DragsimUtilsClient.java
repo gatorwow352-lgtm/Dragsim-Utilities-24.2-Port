@@ -145,6 +145,7 @@ public class DragsimUtilsClient implements ClientModInitializer {
             registry.replace(SlayerSpawnMarker.module());
             registry.replace(RevenantSpawnTiles.module());
             registry.replace(ZealotTracker.module());
+            registry.add(com.dragsimutils.qol.AdventTracker.module());
             registry.insertBefore("dragon.timer", CacheTracker.module());
             registry.insertBefore("dragon.timer", GoopTracker.timerModule());
             registry.insertBefore("dragon.timer", GoopTracker.module());
@@ -265,6 +266,7 @@ public class DragsimUtilsClient implements ClientModInitializer {
         SlayerSpawnMarker.init();
         RevenantSpawnTiles.init();
         ZealotTracker.init();
+        com.dragsimutils.qol.AdventTracker.init();
         DungeonMap.init();
         ThreeWeirdos.init();
         TicTacToe.init();

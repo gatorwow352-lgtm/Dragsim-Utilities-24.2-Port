@@ -529,6 +529,7 @@ public final class ZealotTracker {
         boolean mine = ours(e.getId(), e.position(), System.currentTimeMillis());
         if (mine) {
             recordKill(e.getCustomName() != null && Zealots.strip(e.getCustomName().getString()).contains("Special Zealot"));
+            com.dragsimutils.qol.AdventTracker.zealotKill(e);
             touch();
         }
     }
