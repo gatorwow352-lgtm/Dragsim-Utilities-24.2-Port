@@ -7,6 +7,8 @@
   is opened again.
 - Zealot Tracker: bow kills now count, including explosive-arrow AoE kills around where the arrow lands,
   and long-range kills the server removes without a death animation.
+- Zealot Tracker: bow sessions now stay on the farming clock (breaks under 90s, and every arrow fired
+  in the End, count as farming), so Kills/h and Profit/h show up.
 
 ## 1.12.2+26.2 (community port)
 

@@ -559,6 +559,7 @@ public final class ZealotTracker {
             if (p instanceof net.minecraft.world.entity.projectile.FishingHook) continue;
             Vec3 at = p.position();
             Vec3 before = arrows.put(p.getId(), at);
+            if (before == null && sessionStart != 0 && Area.end()) touch();
             if (before == null || landed.contains(p.getId())) continue;
             if (before.distanceToSqr(at) < 1e-4) {
                 landed.add(p.getId());
@@ -679,14 +680,15 @@ public final class ZealotTracker {
     /**
      * A gap longer than this is not farming, and comes off the clock.
      *
-     * Thirty seconds, and deliberately not the "Hide when idle" slider it used to share:
-     * that is in minutes, so a stop for a dragon or a trip to the bank counted as farming
-     * time and quietly dragged the hourly rate down. Thirty is short enough to catch
-     * those and still long enough never to fire mid-nest - the same log ran at about
-     * 0.8 zealot deaths a second, and the longest gap between two of your own kills in
-     * twelve minutes was nowhere near it.
+     * Deliberately not the "Hide when idle" slider it used to share: that is in minutes,
+     * so a stop for a dragon or a trip to the bank counted as farming time and quietly
+     * dragged the hourly rate down. It was thirty seconds, which suits a scythe killing
+     * one zealot at a time, but an exploding bow clears a whole group in one shot and then
+     * waits for the next spawn, so most of a bow session fell into "breaks" and the clock
+     * barely moved. Ninety still catches a real stop, and every arrow you fire in the End
+     * now counts as activity too, so waiting with the bow drawn stays on the clock.
      */
-    private static final long AFK_MS = 30_000;
+    private static final long AFK_MS = 90_000;
 
     private static void touch() {
         long now = System.currentTimeMillis();
