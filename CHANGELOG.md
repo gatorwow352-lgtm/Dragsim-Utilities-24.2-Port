@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased (community port)
+
+- New: **Advent Calendar** tracker (General). Reads today's quests from `/advent` and shows them on a HUD
+  with progress and the deadline; kill quests keep counting between visits, marked `~` until the calendar
+  is opened again.
+- Zealot Tracker: bow kills now count, including explosive-arrow AoE kills around where the arrow lands,
+  and long-range kills the server removes without a death animation.
+
 ## 1.12.2+26.2 (community port)
 
 Port of Dragsim Utils 1.12.2 to Minecraft 26.2. No features were added or removed.
