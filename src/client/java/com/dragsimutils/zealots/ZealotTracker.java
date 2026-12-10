@@ -254,6 +254,16 @@ public final class ZealotTracker {
     private static final Set<Integer> landed = new java.util.HashSet<>();
     private static final List<Strike> arrowStrikes = new ArrayList<>();
     private static final java.util.Map<Integer, Long> unexplained = new java.util.HashMap<>();
+
+    /**
+     * A zealot that vanished without the client ever seeing it die. Servers often remove a
+     * far mob the moment it dies, so a removal is all a long bow shot leaves behind. Near you
+     * anything of yours may explain it; far away only an arrow of yours may, since a zealot
+     * that simply walks out of view is removed the same way. Judged at the end of the tick,
+     * once every removal in it has arrived, and again for a moment after.
+     */
+    private record Gone(Entity entity, Vec3 at, long since, boolean near) { }
+    private static final java.util.Map<Integer, Gone> gone = new java.util.HashMap<>();
     private static final Set<Integer> counted = new LinkedHashSet<>();
     /** The last scythe click, until the server has had its say about it. */
     private static Strike provisional;
@@ -325,8 +335,9 @@ public final class ZealotTracker {
                 land(entity.position().distanceToSqr(lastSeen) < 64 ? entity.position() : lastSeen);
                 return;
             }
-            if (!Zealots.isTracked(entity)) return;
-            if (entity.position().distanceTo(mc.player.position()) <= DEATH_RANGE) died(entity, true);
+            if (!Zealots.isTracked(entity) || counted.contains(entity.getId())) return;
+            boolean near = entity.position().distanceTo(mc.player.position()) <= DEATH_RANGE;
+            gone.put(entity.getId(), new Gone(entity, entity.position(), System.currentTimeMillis(), near));
         });
         ClientTickEvents.END_CLIENT_TICK.register(ZealotTracker::tick);
 
@@ -534,6 +545,7 @@ public final class ZealotTracker {
         for (Entity e : mc.level.entitiesForRendering()) {
             if (e instanceof LivingEntity le && le.isDeadOrDying() && Zealots.isTracked(e)) died(e, false);
         }
+        judgeGone();
         long now = System.currentTimeMillis();
         strikes.removeIf(s -> now - s.at() > s.window());
         arrowStrikes.removeIf(s -> now - s.at() > s.window());
@@ -553,6 +565,28 @@ public final class ZealotTracker {
                 land(at);
             } else {
                 addArrowStrike(new Strike(now, before, at, ARROW_PATH, ARROW_MS, -1, Integer.MAX_VALUE, false));
+            }
+        }
+    }
+
+    private static void judgeGone() {
+        if (gone.isEmpty()) return;
+        long now = System.currentTimeMillis();
+        Iterator<Gone> it = gone.values().iterator();
+        while (it.hasNext()) {
+            Gone g = it.next();
+            int id = g.entity().getId();
+            if (counted.contains(id)) {
+                it.remove();
+                continue;
+            }
+            boolean explained = g.near() ? ours(id, g.at(), now) : arrowExplains(g.at());
+            if (explained) {
+                it.remove();
+                credit(g.entity());
+            } else if (now - g.since() > RECHECK_MS) {
+                it.remove();
+                if (g.near()) markCounted(id);
             }
         }
     }
@@ -581,26 +615,36 @@ public final class ZealotTracker {
      * The id set is what stops the death animation and the removal that follows it
      * twenty ticks later from being two kills.
      */
-    private static void died(Entity e, boolean gone) {
+    private static void died(Entity e, boolean removed) {
         if (counted.contains(e.getId())) return;
         long seen = unexplained.computeIfAbsent(e.getId(), k -> System.currentTimeMillis());
         boolean explained = ours(e.getId(), e.position(), System.currentTimeMillis());
         // The arrow that killed it, or the landing that blew it up, can reach the client
         // a tick after the death does. Give an unexplained death a moment before ruling.
-        if (!explained && !gone && System.currentTimeMillis() - seen < RECHECK_MS) return;
+        if (!explained && !removed && System.currentTimeMillis() - seen < RECHECK_MS) return;
         unexplained.remove(e.getId());
-        counted.add(e.getId());
+        gone.remove(e.getId());
+        if (explained) {
+            credit(e);
+        } else {
+            markCounted(e.getId());
+        }
+    }
+
+    private static void markCounted(int id) {
+        counted.add(id);
         Iterator<Integer> old = counted.iterator();
         while (counted.size() > 512) {
             old.next();
             old.remove();
         }
-        boolean mine = explained;
-        if (mine) {
-            recordKill(e.getCustomName() != null && Zealots.strip(e.getCustomName().getString()).contains("Special Zealot"));
-            com.dragsimutils.qol.AdventTracker.zealotKill(e);
-            touch();
-        }
+    }
+
+    private static void credit(Entity e) {
+        markCounted(e.getId());
+        recordKill(e.getCustomName() != null && Zealots.strip(e.getCustomName().getString()).contains("Special Zealot"));
+        com.dragsimutils.qol.AdventTracker.zealotKill(e);
+        touch();
     }
 
     static void recordKill(boolean special) {

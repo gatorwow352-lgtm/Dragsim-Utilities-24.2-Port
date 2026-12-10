@@ -102,6 +102,11 @@ public final class AdventTracker {
     private static final Set<Integer> credited = new LinkedHashSet<>();
     private static int tickN;
 
+    /** A named mob removed without being seen to die; one of your arrows may still explain it. */
+    private record Removed(Entity entity, net.minecraft.world.phys.Vec3 at, long since) { }
+    private static final Map<Integer, Removed> removed = new HashMap<>();
+    private static final long REMOVED_MS = 600;
+
     public static Module module() {
         return new Module("advent.tracker", "Advent Calendar",
                 "Shows today's Advent Calendar quests and their progress. Open /advent to update it.", "General",
@@ -126,8 +131,15 @@ public final class AdventTracker {
         });
         ClientEntityEvents.ENTITY_UNLOAD.register((entity, level) -> {
             Minecraft mc = Minecraft.getInstance();
-            if (!enabled || mc.player == null || !hits.containsKey(entity.getId())) return;
-            if (entity.position().distanceTo(mc.player.position()) <= DEATH_RANGE) maybeCredit(entity);
+            if (!enabled || mc.player == null) return;
+            if (hits.containsKey(entity.getId())) {
+                if (entity.position().distanceTo(mc.player.position()) <= DEATH_RANGE) maybeCredit(entity);
+                return;
+            }
+            if (liveCounting && state != null && entity instanceof LivingEntity && entity.getCustomName() != null
+                    && !Zealots.isTracked(entity) && !credited.contains(entity.getId())) {
+                removed.put(entity.getId(), new Removed(entity, entity.position(), System.currentTimeMillis()));
+            }
         });
         ClientTickEvents.END_CLIENT_TICK.register(AdventTracker::tick);
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("dragsimutils", "advent"), (g, delta) -> draw(g));
@@ -152,6 +164,20 @@ public final class AdventTracker {
         }
         if (!liveCounting || state == null) return;
         long now = System.currentTimeMillis();
+        Iterator<Removed> gone = removed.values().iterator();
+        while (gone.hasNext()) {
+            Removed r = gone.next();
+            if (credited.contains(r.entity().getId())) {
+                gone.remove();
+            } else if (com.dragsimutils.zealots.ZealotTracker.arrowExplains(r.at())) {
+                gone.remove();
+                credited.add(r.entity().getId());
+                trim();
+                countKill(name(r.entity()));
+            } else if (now - r.since() > REMOVED_MS) {
+                gone.remove();
+            }
+        }
         for (Entity e : mc.level.entitiesForRendering()) {
             if (!(e instanceof LivingEntity le) || !le.isDeadOrDying() || e.getCustomName() == null) continue;
             if (hits.containsKey(e.getId())) {
